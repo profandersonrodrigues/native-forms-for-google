@@ -1,0 +1,22 @@
+name: Anexar pacote homologado ao rascunho
+on:
+  push:
+    branches: ['release/v0.1.0']
+permissions:
+  contents: write
+jobs:
+  anexos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verificar e anexar arquivos
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp google-apps-script/Code.gs .
+          echo "418ae47db9d4e548a8bca003d1e42576dd4a89ef14ba9a764df210218376097b  SHA256SUMS" | sha256sum -c -
+          sha256sum -c SHA256SUMS
+          test "$(gh release view v0.1.0 --json isDraft --jq .isDraft)" = true
+          gh release upload v0.1.0 native-forms-for-google-0.1.0.zip Code.gs SHA256SUMS
