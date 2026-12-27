@@ -1,19 +1,29 @@
 name: Qualidade
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   foundation:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
-          tools: phpcs, wpcs
+          tools: composer:v2
+      - name: Instalar padrões do WordPress
+        working-directory: ${{ runner.temp }}
+        run: |
+          composer config --global allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
+          composer require --no-interaction --no-progress wp-coding-standards/wpcs:3.3.0 squizlabs/php_codesniffer:3.13.5 phpcsstandards/phpcsutils:1.1.3 phpcsstandards/phpcsextra:1.4.0
       - run: find . -name '*.php' -print0 | xargs -0 -n1 php -l
-      - run: phpcs --standard=WordPress-Core native-forms-for-google.php uninstall.php includes
-      - uses: actions/setup-node@v4
+      - run: $RUNNER_TEMP/vendor/bin/phpcs --standard=WordPress-Core native-forms-for-google.php uninstall.php includes
+      - uses: actions/setup-node@v6
         with:
           node-version: '24'
       - run: sh build.sh
