@@ -1,0 +1,27 @@
+name: Qualidade
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: phpcs, wpcs
+      - run: find . -name '*.php' -print0 | xargs -0 -n1 php -l
+      - run: phpcs --standard=WordPress-Core native-forms-for-google.php uninstall.php includes
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: sh build.sh
+      - run: |
+          cp tests/* dist/
+          node tests/google.mjs npx --yes @wp-playground/cli@3.1.72 run-blueprint --php=8.2 --blueprint=dist/playground.json --blueprint-may-read-adjacent-files --mount="$PWD/dist:/checks"
+          test -s dist/result.txt
+          cat dist/result.txt
+      - run: |
+          npm install --no-save --no-package-lock --ignore-scripts jsdom@26.1.0
+          node tests/interface.mjs

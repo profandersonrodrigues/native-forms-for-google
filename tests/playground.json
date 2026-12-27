@@ -1,0 +1,17 @@
+{
+  "steps": [
+    {
+      "step": "installPlugin",
+      "pluginData": { "resource": "bundled", "path": "native-forms-for-google-0.1.0.zip" },
+      "options": { "activate": true }
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php require '/wordpress/wp-load.php'; if (class_exists('NativeFormsForGoogle\\Admin', false) || ! shortcode_exists('native_google_form')) { throw new Exception('Carga pública inesperada'); }"
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php define('WP_ADMIN', true); require '/wordpress/wp-load.php'; require_once ABSPATH . 'wp-admin/includes/admin.php'; require '/checks/lifecycle.php';"
+    }
+  ]
+}
